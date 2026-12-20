@@ -1,0 +1,18 @@
+{
+  "name": "kawasaki-tennis-watcher",
+  "version": "1.0.0",
+  "description": "川崎市ふれあいネットの富士見テニスコートの空きを確認し、Gmailに通知する",
+  "scripts": {
+    "check": "node watch.js",
+    "check:dry": "DRY_RUN=1 node watch.js"
+  },
+  "license": "UNLICENSED",
+  "dependencies": {
+    "@holiday-jp/holiday_jp": "^2.5.2",
+    "nodemailer": "^10.6.8"
+  },
+  "devDependencies": {
+    "playwright": "^1.66.1"
+  },
+  "private": true
+}

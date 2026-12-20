@@ -1,0 +1,8 @@
+{
+  "facilityKeyword": "富士見テニス",
+  "courtNamePattern": "テニス場",
+  "maxDaysAhead": 62,
+  "weekday": { "fromTime": "17:00" },
+  "weekendAndHoliday": { "fromTime": "00:00" },
+  "pageWaitMs": 1500
+}

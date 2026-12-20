@@ -1,0 +1,55 @@
+name: 富士見テニスコート空きチェック
+
+on:
+  schedule:
+    # 日本時間 7:00〜23:30 に30分ごと（cron は UTC。予約受付は7時〜24時）
+    # ※ GitHub の混雑状況により、数分〜十数分遅れて動くことがあります
+    - cron: "*/30 22-23 * * *"
+    - cron: "*/30 0-14 * * *"
+  workflow_dispatch: # Actions タブから手動でも実行できる
+
+# 前回のチェックが終わる前に次が始まらないようにする
+concurrency:
+  group: watch
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      TZ: Asia/Tokyo
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: ブラウザ（Chromium）を用意
+        run: npx playwright install --with-deps --only-shell chromium
+
+      # 前回の空き状況を復元（新しく空いた枠だけ通知するため）
+      - name: 前回の状態を復元
+        uses: actions/cache/restore@v4
+        with:
+          path: state
+          key: seen-${{ github.run_id }}
+          restore-keys: seen-
+
+      - name: 空きをチェックして通知
+        run: node watch.js
+        env:
+          GMAIL_USER: ${{ secrets.GMAIL_USER }}
+          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+          MAIL_TO: ${{ secrets.MAIL_TO }}
+
+      - name: 今回の状態を保存
+        if: success()
+        uses: actions/cache/save@v4
+        with:
+          path: state
+          key: seen-${{ github.run_id }}
